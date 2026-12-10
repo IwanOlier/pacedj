@@ -4,7 +4,7 @@ from fastapi import Depends, FastAPI, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from pacedj.database import get_session
-from pacedj.models import Workout, WorkoutCreate, WorkoutKind
+from pacedj.models import KindStats, Workout, WorkoutCreate, WorkoutKind
 from pacedj.store import WorkoutStore
 
 app = FastAPI(title="PaceDJ API", version="0.1.0")
@@ -35,6 +35,11 @@ def list_workouts(
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> list[Workout]:
     return store.list_all(kind=kind, limit=limit, offset=offset)
+
+
+@app.get("/workouts/stats")
+def workout_stats(store: StoreDep) -> list[KindStats]:
+    return store.stats()
 
 
 @app.get("/workouts/{workout_id}")

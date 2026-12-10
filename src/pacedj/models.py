@@ -20,3 +20,9 @@ class Workout(WorkoutCreate):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
+
+
+class KindStats(BaseModel):
+    kind: WorkoutKind
+    workouts: int
+    total_min: int

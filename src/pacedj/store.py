@@ -1,7 +1,7 @@
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from pacedj.models import Workout, WorkoutCreate, WorkoutKind
+from pacedj.models import KindStats, Workout, WorkoutCreate, WorkoutKind
 from pacedj.tables import WorkoutRow
 
 
@@ -43,3 +43,16 @@ class WorkoutStore:
             setattr(row, field, value)
         self._session.commit()
         return Workout.model_validate(row)
+
+    def stats(self) -> list[KindStats]:
+        query = (
+            select(
+                WorkoutRow.kind,
+                func.count().label("workouts"),
+                func.sum(WorkoutRow.duration_min).label("total_min"),
+            )
+            .group_by(WorkoutRow.kind)
+            .order_by(WorkoutRow.kind)
+        )
+        rows = self._session.execute(query).mappings()
+        return [KindStats.model_validate(dict(row)) for row in rows]
