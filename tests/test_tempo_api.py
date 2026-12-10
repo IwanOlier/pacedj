@@ -50,3 +50,29 @@ def test_large_file_is_rejected(
     response = client.post("/tempo", files={"file": b"x" * 11})
 
     assert response.status_code == 413
+
+
+def test_song_created_from_audio(client: TestClient) -> None:
+    form = {"title": "Drum Test", "artist": "PaceDJ"}
+    files = {"file": encode(drum_loop(82))}
+
+    response = client.post("/songs/from-audio", data=form, files=files)
+
+    assert response.status_code == 201
+    assert response.json()["bpm"] == pytest.approx(82, rel=0.01)
+    matches = client.get("/songs", params={"cadence": 164}).json()
+    assert [song["title"] for song in matches] == ["Drum Test"]
+    again = client.post("/songs/from-audio", data=form, files=files)
+    assert again.status_code == 409
+
+
+def test_silence_is_not_saved(client: TestClient) -> None:
+    silence = np.zeros(10 * SAMPLE_RATE, dtype=np.float32)
+    form = {"title": "Silence", "artist": "PaceDJ"}
+
+    response = client.post(
+        "/songs/from-audio", data=form, files={"file": encode(silence)}
+    )
+
+    assert response.status_code == 422
+    assert client.get("/songs").json() == []
