@@ -48,3 +48,7 @@ class Song(SongCreate):
 class SegmentSongs(BaseModel):
     segment: Segment
     songs: list[Song]
+
+
+class TempoEstimate(BaseModel):
+    bpm: float
