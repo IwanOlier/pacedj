@@ -31,3 +31,15 @@ class KindStats(BaseModel):
     kind: WorkoutKind
     workouts: int
     total_sec: int
+
+
+class SongCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    artist: str = Field(min_length=1, max_length=200)
+    bpm: float = Field(gt=0, le=300)
+
+
+class Song(SongCreate):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
