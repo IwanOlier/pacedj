@@ -24,3 +24,25 @@ def test_songs_for_cadence(client: TestClient) -> None:
     response = client.get("/songs", params={"cadence": 164})
 
     assert [song["title"] for song in response.json()] == ["Slow Burn"]
+
+
+def test_songs_for_each_segment(client: TestClient) -> None:
+    add_songs(client)
+    workout = {
+        "title": "Fast intervals",
+        "kind": "intervals",
+        "segments": [
+            {"duration_sec": 600, "target_cadence_spm": 164},
+            {"duration_sec": 60, "target_cadence_spm": 184},
+        ],
+    }
+    workout_id = client.post("/workouts", json=workout).json()["id"]
+
+    segments = client.get(f"/workouts/{workout_id}/songs").json()
+
+    titles = [[song["title"] for song in segment["songs"]] for segment in segments]
+    assert titles == [["Slow Burn"], ["Night Sprint"]]
+
+
+def test_songs_for_unknown_workout_returns_404(client: TestClient) -> None:
+    assert client.get("/workouts/999999/songs").status_code == 404
