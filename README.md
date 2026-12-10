@@ -2,7 +2,28 @@
 
 PaceDJ is an AI running coach that plans a workout and builds a playlist matching the runner's cadence.
 
-**Status:** early development. The API stores workouts in PostgreSQL.
+**Status:** early development. The API stores workouts and songs in PostgreSQL and suggests songs for each part of a workout.
+
+
+## Example
+
+A workout is made of segments, each with a target cadence in steps per minute. `GET /workouts/3/songs` returns matching songs for each one:
+
+```json
+[
+  {
+    "segment": {"duration_sec": 600, "target_cadence_spm": 164},
+    "songs": [{"title": "Slow Burn", "artist": "Nova", "bpm": 82, "id": 1}]
+  },
+  {
+    "segment": {"duration_sec": 60, "target_cadence_spm": 184},
+    "songs": [{"title": "Night Sprint", "artist": "Kilo", "bpm": 184, "id": 2}]
+  }
+]
+```
+
+Slow Burn fits a cadence of 164 because the runner takes two steps per beat.
+
 
 ## Run with Docker
 
