@@ -10,8 +10,10 @@ requires-python = ">=3.13"
 dependencies = [
     "alembic>=1.20.1",
     "fastapi[standard]>=0.166.0",
+    "numpy>=2.5.5",
     "psycopg[binary]>=3.3.10",
     "pydantic-settings>=2.16.4",
+    "soundfile>=0.14.0",
     "sqlalchemy>=2.1.10",
 ]
 
@@ -21,6 +23,7 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "matplotlib>=3.11.2",
     "mypy>=2.4.1",
     "pytest>=9.2.0",
     "ruff>=0.17.6",
@@ -28,3 +31,8 @@ dev = [
 
 [tool.mypy]
 plugins = ["pydantic.mypy"]
+
+
+[[tool.mypy.overrides]]
+module = ["soundfile"]
+ignore_missing_imports = true
