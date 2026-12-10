@@ -34,3 +34,12 @@ class WorkoutStore:
         self._session.delete(row)
         self._session.commit()
         return True
+
+    def update(self, workout_id: int, data: WorkoutCreate) -> Workout | None:
+        row = self._session.get(WorkoutRow, workout_id)
+        if row is None:
+            return None
+        for field, value in data.model_dump(mode="json").items():
+            setattr(row, field, value)
+        self._session.commit()
+        return Workout.model_validate(row)
