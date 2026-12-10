@@ -4,13 +4,26 @@ PaceDJ is an AI running coach that plans a workout and builds a playlist matchin
 
 **Status:** early development. The API stores workouts in PostgreSQL.
 
-## Run locally
+## Run with Docker
 
-Requires [uv](https://docs.astral.sh/uv/) and [Docker](https://www.docker.com/).
+Requires [Docker](https://www.docker.com/).
+
+```bash
+docker compose build
+docker compose run --rm api alembic upgrade head
+docker compose up -d --wait
+```
+
+Open http://127.0.0.1:8000/docs to try the API.
+
+## Develop locally
+
+Requires [uv](https://docs.astral.sh/uv/) and Docker.
 
 ```bash
 cp .env.example .env
-docker compose up -d --wait
+docker compose stop api
+docker compose up -d --wait db
 docker compose exec db createdb -U pacedj pacedj_test
 uv sync
 uv run alembic upgrade head
