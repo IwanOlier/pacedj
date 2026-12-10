@@ -50,3 +50,13 @@ def test_unknown_workout_returns_404(client: TestClient) -> None:
 def test_unknown_kind_is_rejected(client: TestClient) -> None:
     response = client.post("/workouts", json={**EASY_RUN, "kind": "unknown"})
     assert response.status_code == 422
+
+
+def test_list_workouts(client: TestClient) -> None:
+    client.post("/workouts", json=EASY_RUN)
+    client.post("/workouts", json={**EASY_RUN, "title": "Long run"})
+
+    response = client.get("/workouts")
+
+    assert response.status_code == 200
+    assert len(response.json()) == 2

@@ -1,6 +1,6 @@
 from enum import StrEnum
 
-from pydantic import BaseModel, Field  # pydantic is used for data validation.
+from pydantic import BaseModel, Field
 
 
 class WorkoutKind(StrEnum):
