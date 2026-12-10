@@ -1,10 +1,9 @@
-from collections.abc import Iterator
-
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
 
-from pacedj.main import app, get_store
-from pacedj.store import WorkoutStore
+from pacedj.tables import WorkoutRow
 
 EASY_RUN = {
     "title": "Easy run",
@@ -12,14 +11,6 @@ EASY_RUN = {
     "duration_min": 45,
     "target_cadence_spm": 170,
 }
-
-
-@pytest.fixture
-def client() -> Iterator[TestClient]:
-    store = WorkoutStore()
-    app.dependency_overrides[get_store] = lambda: store
-    yield TestClient(app)
-    app.dependency_overrides.clear()
 
 
 def test_health(client: TestClient) -> None:
@@ -78,3 +69,10 @@ def test_delete_workout(client: TestClient) -> None:
 
     assert client.delete(f"/workouts/{workout_id}").status_code == 204
     assert client.delete(f"/workouts/{workout_id}").status_code == 404
+
+
+def test_database_rejects_negative_duration(session: Session) -> None:
+    session.add(WorkoutRow(**{**EASY_RUN, "duration_min": -5}))
+
+    with pytest.raises(IntegrityError):
+        session.flush()
