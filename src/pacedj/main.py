@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, HTTPException, status
+from fastapi import Depends, FastAPI, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from pacedj.database import get_session
@@ -28,8 +28,13 @@ def create_workout(data: WorkoutCreate, store: StoreDep) -> Workout:
 
 
 @app.get("/workouts")
-def list_workouts(store: StoreDep, kind: WorkoutKind | None = None) -> list[Workout]:
-    return store.list_all(kind=kind)
+def list_workouts(
+    store: StoreDep,
+    kind: WorkoutKind | None = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> list[Workout]:
+    return store.list_all(kind=kind, limit=limit, offset=offset)
 
 
 @app.get("/workouts/{workout_id}")

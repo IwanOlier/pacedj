@@ -19,8 +19,10 @@ class WorkoutStore:
         row = self._session.get(WorkoutRow, workout_id)
         return Workout.model_validate(row) if row else None
 
-    def list_all(self, kind: WorkoutKind | None = None) -> list[Workout]:
-        query = select(WorkoutRow).order_by(WorkoutRow.id)
+    def list_all(
+        self, kind: WorkoutKind | None = None, limit: int = 20, offset: int = 0
+    ) -> list[Workout]:
+        query = select(WorkoutRow).order_by(WorkoutRow.id).limit(limit).offset(offset)
         if kind is not None:
             query = query.where(WorkoutRow.kind == kind)
         return [Workout.model_validate(row) for row in self._session.scalars(query)]

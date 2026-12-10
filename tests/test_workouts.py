@@ -76,3 +76,16 @@ def test_database_rejects_negative_duration(session: Session) -> None:
 
     with pytest.raises(IntegrityError):
         session.flush()
+
+
+def test_pagination(client: TestClient) -> None:
+    for number in range(3):
+        client.post("/workouts", json={**EASY_RUN, "title": f"Run {number}"})
+
+    response = client.get("/workouts", params={"limit": 2, "offset": 1})
+
+    assert [w["title"] for w in response.json()] == ["Run 1", "Run 2"]
+
+
+def test_limit_above_maximum_is_rejected(client: TestClient) -> None:
+    assert client.get("/workouts", params={"limit": 101}).status_code == 422
