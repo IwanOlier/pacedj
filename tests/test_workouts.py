@@ -89,3 +89,15 @@ def test_pagination(client: TestClient) -> None:
 
 def test_limit_above_maximum_is_rejected(client: TestClient) -> None:
     assert client.get("/workouts", params={"limit": 101}).status_code == 422
+
+
+def test_update_workout(client: TestClient) -> None:
+    workout_id = client.post("/workouts", json=EASY_RUN).json()["id"]
+    changed = {**EASY_RUN, "duration_min": 60}
+
+    assert client.put(f"/workouts/{workout_id}", json=changed).status_code == 200
+    assert client.get(f"/workouts/{workout_id}").json()["duration_min"] == 60
+
+
+def test_update_unknown_workout_returns_404(client: TestClient) -> None:
+    assert client.put("/workouts/999999", json=EASY_RUN).status_code == 404
