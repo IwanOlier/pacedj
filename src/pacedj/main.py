@@ -2,7 +2,7 @@ from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, status
 
-from pacedj.models import Workout, WorkoutCreate
+from pacedj.models import Workout, WorkoutCreate, WorkoutKind
 from pacedj.store import WorkoutStore
 
 app = FastAPI(title="PaceDJ API", version="0.1.0")
@@ -27,8 +27,8 @@ def create_workout(data: WorkoutCreate, store: StoreDep) -> Workout:
 
 
 @app.get("/workouts")
-def list_workouts(store: StoreDep) -> list[Workout]:
-    return store.list_all()
+def list_workouts(store: StoreDep, kind: WorkoutKind | None = None) -> list[Workout]:
+    return store.list_all(kind=kind)
 
 
 @app.get("/workouts/{workout_id}")

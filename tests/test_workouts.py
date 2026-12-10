@@ -60,3 +60,14 @@ def test_list_workouts(client: TestClient) -> None:
 
     assert response.status_code == 200
     assert len(response.json()) == 2
+
+
+def test_filter_by_kind(client: TestClient) -> None:
+    client.post("/workouts", json=EASY_RUN)
+    client.post("/workouts", json={**EASY_RUN, "kind": "long"})
+
+    response = client.get("/workouts", params={"kind": "long"})
+
+    assert response.status_code == 200
+    assert len(response.json()) == 1
+    assert response.json()[0]["kind"] == "long"
