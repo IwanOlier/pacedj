@@ -101,3 +101,14 @@ def test_update_workout(client: TestClient) -> None:
 
 def test_update_unknown_workout_returns_404(client: TestClient) -> None:
     assert client.put("/workouts/999999", json=EASY_RUN).status_code == 404
+
+
+def test_stats_by_kind(client: TestClient) -> None:
+    client.post("/workouts", json=EASY_RUN)
+    client.post("/workouts", json=EASY_RUN)
+    client.post("/workouts", json={**EASY_RUN, "kind": "long", "duration_min": 90})
+
+    assert client.get("/workouts/stats").json() == [
+        {"kind": "easy", "workouts": 2, "total_min": 90},
+        {"kind": "long", "workouts": 1, "total_min": 90},
+    ]
