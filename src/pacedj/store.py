@@ -18,3 +18,6 @@ class WorkoutStore:
     def list_all(self, kind: WorkoutKind | None = None) -> list[Workout]:
         workouts = self._workouts.values()
         return [w for w in workouts if kind is None or w.kind == kind]
+
+    def delete(self, workout_id: int) -> bool:
+        return self._workouts.pop(workout_id, None) is not None

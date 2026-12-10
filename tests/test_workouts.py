@@ -71,3 +71,10 @@ def test_filter_by_kind(client: TestClient) -> None:
     assert response.status_code == 200
     assert len(response.json()) == 1
     assert response.json()[0]["kind"] == "long"
+
+
+def test_delete_workout(client: TestClient) -> None:
+    workout_id = client.post("/workouts", json=EASY_RUN).json()["id"]
+
+    assert client.delete(f"/workouts/{workout_id}").status_code == 204
+    assert client.delete(f"/workouts/{workout_id}").status_code == 404
