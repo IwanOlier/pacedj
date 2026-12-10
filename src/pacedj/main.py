@@ -37,3 +37,9 @@ def get_workout(workout_id: int, store: StoreDep) -> Workout:
     if workout is None:
         raise HTTPException(status_code=404, detail="Workout not found")
     return workout
+
+
+@app.delete("/workouts/{workout_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_workout(workout_id: int, store: StoreDep) -> None:
+    if not store.delete(workout_id):
+        raise HTTPException(status_code=404, detail="Workout not found")
