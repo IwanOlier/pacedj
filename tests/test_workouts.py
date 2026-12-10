@@ -45,3 +45,8 @@ def test_negative_duration_is_rejected(client: TestClient) -> None:
 
 def test_unknown_workout_returns_404(client: TestClient) -> None:
     assert client.get("/workouts/999").status_code == 404
+
+
+def test_unknown_kind_is_rejected(client: TestClient) -> None:
+    response = client.post("/workouts", json={**EASY_RUN, "kind": "unknown"})
+    assert response.status_code == 422
