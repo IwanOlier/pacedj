@@ -1,20 +1,25 @@
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, HTTPException, Query, status
+from fastapi import Depends, FastAPI, HTTPException, Query, UploadFile, status
 from sqlalchemy.orm import Session
 
+from pacedj.audio import AudioError, load_excerpt
+from pacedj.beat import estimate_bpm
 from pacedj.database import get_session
 from pacedj.models import (
     KindStats,
     SegmentSongs,
     Song,
     SongCreate,
+    TempoEstimate,
     Workout,
     WorkoutCreate,
     WorkoutKind,
 )
 from pacedj.song_store import DuplicateSongError, SongStore
 from pacedj.store import WorkoutStore
+
+MAX_UPLOAD_BYTES = 30 * 1024 * 1024
 
 app = FastAPI(title="PaceDJ API", version="0.1.0")
 
@@ -111,3 +116,14 @@ def songs_for_workout(
         SegmentSongs(segment=segment, songs=matches[segment.target_cadence_spm])
         for segment in workout.segments
     ]
+
+
+@app.post("/tempo")
+def detect_tempo(file: UploadFile) -> TempoEstimate:
+    if file.size is None or file.size > MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail="File too large")
+    try:
+        samples, sample_rate = load_excerpt(file.file)
+        return TempoEstimate(bpm=estimate_bpm(samples, sample_rate))
+    except AudioError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
