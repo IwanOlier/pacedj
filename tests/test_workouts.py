@@ -1,0 +1,47 @@
+from collections.abc import Iterator
+
+import pytest
+from fastapi.testclient import TestClient
+
+from pacedj.main import app, get_store
+from pacedj.store import WorkoutStore
+
+EASY_RUN = {
+    "title": "Easy run",
+    "kind": "easy",
+    "duration_min": 45,
+    "target_cadence_spm": 170,
+}
+
+
+@pytest.fixture
+def client() -> Iterator[TestClient]:
+    store = WorkoutStore()
+    app.dependency_overrides[get_store] = lambda: store
+    yield TestClient(app)
+    app.dependency_overrides.clear()
+
+
+def test_health(client: TestClient) -> None:
+    response = client.get("/health")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
+
+
+def test_create_then_get_workout(client: TestClient) -> None:
+    created = client.post("/workouts", json=EASY_RUN)
+    assert created.status_code == 201
+
+    workout_id = created.json()["id"]
+    fetched = client.get(f"/workouts/{workout_id}")
+    assert fetched.status_code == 200
+    assert fetched.json() == {"id": workout_id, **EASY_RUN}
+
+
+def test_negative_duration_is_rejected(client: TestClient) -> None:
+    response = client.post("/workouts", json={**EASY_RUN, "duration_min": -5})
+    assert response.status_code == 422
+
+
+def test_unknown_workout_returns_404(client: TestClient) -> None:
+    assert client.get("/workouts/999").status_code == 404
