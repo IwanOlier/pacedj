@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from pacedj.database import get_session
 from pacedj.models import (
     KindStats,
+    SegmentSongs,
     Song,
     SongCreate,
     Workout,
@@ -94,3 +95,19 @@ def list_songs(
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
 ) -> list[Song]:
     return store.list_all(cadence=cadence, limit=limit)
+
+
+@app.get("/workouts/{workout_id}/songs")
+def songs_for_workout(
+    workout_id: int, workouts: StoreDep, songs: SongStoreDep
+) -> list[SegmentSongs]:
+    workout = workouts.get(workout_id)
+    if workout is None:
+        raise HTTPException(status_code=404, detail="Workout not found")
+
+    cadences = {segment.target_cadence_spm for segment in workout.segments}
+    matches = {cadence: songs.list_all(cadence=cadence) for cadence in cadences}
+    return [
+        SegmentSongs(segment=segment, songs=matches[segment.target_cadence_spm])
+        for segment in workout.segments
+    ]

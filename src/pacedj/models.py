@@ -43,3 +43,8 @@ class Song(SongCreate):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
+
+
+class SegmentSongs(BaseModel):
+    segment: Segment
+    songs: list[Song]
