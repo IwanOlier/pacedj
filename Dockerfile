@@ -3,10 +3,10 @@ FROM python:3.13-slim
 COPY --from=ghcr.io/astral-sh/uv:0.13.13 /uv /bin/uv
 
 WORKDIR /app
-COPY pyproject.toml uv.lock README.md ./
+COPY pyproject.toml uv.lock ./
 RUN uv sync --locked --no-dev --no-install-project
 
-COPY alembic.ini ./
+COPY README.md alembic.ini ./
 COPY migrations ./migrations
 COPY src ./src
 RUN uv sync --locked --no-dev
