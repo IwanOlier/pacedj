@@ -1,0 +1,19 @@
+from pacedj.models import Workout, WorkoutCreate
+
+
+class WorkoutStore:
+    def __init__(self) -> None:
+        self._workouts: dict[int, Workout] = {}
+        self._next_id = 1
+
+    def add(self, data: WorkoutCreate) -> Workout:
+        workout = Workout(id=self._next_id, **data.model_dump())
+        self._workouts[workout.id] = workout
+        self._next_id += 1
+        return workout
+
+    def get(self, workout_id: int) -> Workout | None:
+        return self._workouts.get(workout_id)
+
+    def list_all(self) -> list[Workout]:
+        return list(self._workouts.values())

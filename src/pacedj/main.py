@@ -1,0 +1,39 @@
+from typing import Annotated
+
+from fastapi import Depends, FastAPI, HTTPException, status
+
+from pacedj.models import Workout, WorkoutCreate
+from pacedj.store import WorkoutStore
+
+app = FastAPI(title="PaceDJ API", version="0.1.0")
+_store = WorkoutStore()
+
+
+def get_store() -> WorkoutStore:
+    return _store
+
+
+StoreDep = Annotated[WorkoutStore, Depends(get_store)]
+
+
+@app.get("/health")
+def health() -> dict[str, str]:
+    return {"status": "ok"}
+
+
+@app.post("/workouts", status_code=status.HTTP_201_CREATED)
+def create_workout(data: WorkoutCreate, store: StoreDep) -> Workout:
+    return store.add(data)
+
+
+@app.get("/workouts")
+def list_workouts(store: StoreDep) -> list[Workout]:
+    return store.list_all()
+
+
+@app.get("/workouts/{workout_id}")
+def get_workout(workout_id: int, store: StoreDep) -> Workout:
+    workout = store.get(workout_id)
+    if workout is None:
+        raise HTTPException(status_code=404, detail="Workout not found")
+    return workout
