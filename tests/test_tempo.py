@@ -1,6 +1,6 @@
 import pytest
 
-from pacedj.tempo import tempo_matches
+from pacedj.tempo import bpm_ranges, tempo_matches
 
 
 @pytest.mark.parametrize(
@@ -23,3 +23,10 @@ def test_tempo_matches(cadence: float, bpm: float, expected: bool) -> None:
 def test_non_positive_values_are_rejected(cadence: float, bpm: float) -> None:
     with pytest.raises(ValueError):
         tempo_matches(cadence, bpm)
+
+
+def test_ranges_agree_with_tempo_matches() -> None:
+    for cadence in range(120, 221):
+        for bpm in range(40, 301):
+            in_range = any(low <= bpm <= high for low, high in bpm_ranges(cadence))
+            assert in_range is tempo_matches(cadence, bpm), (cadence, bpm)

@@ -89,6 +89,8 @@ def create_song(data: SongCreate, store: SongStoreDep) -> Song:
 
 @app.get("/songs")
 def list_songs(
-    store: SongStoreDep, limit: Annotated[int, Query(ge=1, le=100)] = 20
+    store: SongStoreDep,
+    cadence: Annotated[int | None, Query(ge=120, le=220)] = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
 ) -> list[Song]:
-    return store.list_all(limit=limit)
+    return store.list_all(cadence=cadence, limit=limit)
