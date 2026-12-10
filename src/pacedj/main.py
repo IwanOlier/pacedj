@@ -1,16 +1,17 @@
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, status
+from sqlalchemy.orm import Session
 
+from pacedj.database import get_session
 from pacedj.models import Workout, WorkoutCreate, WorkoutKind
 from pacedj.store import WorkoutStore
 
 app = FastAPI(title="PaceDJ API", version="0.1.0")
-_store = WorkoutStore()
 
 
-def get_store() -> WorkoutStore:
-    return _store
+def get_store(session: Annotated[Session, Depends(get_session)]) -> WorkoutStore:
+    return WorkoutStore(session)
 
 
 StoreDep = Annotated[WorkoutStore, Depends(get_store)]

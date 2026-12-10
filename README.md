@@ -6,10 +6,14 @@ PaceDJ is an AI running coach that plans a workout and builds a playlist matchin
 
 ## Run locally
 
-Requires [uv](https://docs.astral.sh/uv/).
+Requires [uv](https://docs.astral.sh/uv/) and [Docker](https://www.docker.com/).
 
 ```bash
+cp .env.example .env
+docker compose up -d --wait
+docker compose exec db createdb -U pacedj pacedj_test
 uv sync
+uv run alembic upgrade head
 uv run fastapi dev src/pacedj/main.py
 ```
 

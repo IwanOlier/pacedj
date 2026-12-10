@@ -12,3 +12,4 @@ wheels/
 # Secrets and macOS files
 .env
 .DS_Store
+.vscode/
