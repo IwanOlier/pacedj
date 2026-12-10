@@ -4,7 +4,15 @@ from fastapi import Depends, FastAPI, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from pacedj.database import get_session
-from pacedj.models import KindStats, Workout, WorkoutCreate, WorkoutKind
+from pacedj.models import (
+    KindStats,
+    Song,
+    SongCreate,
+    Workout,
+    WorkoutCreate,
+    WorkoutKind,
+)
+from pacedj.song_store import DuplicateSongError, SongStore
 from pacedj.store import WorkoutStore
 
 app = FastAPI(title="PaceDJ API", version="0.1.0")
@@ -15,6 +23,13 @@ def get_store(session: Annotated[Session, Depends(get_session)]) -> WorkoutStore
 
 
 StoreDep = Annotated[WorkoutStore, Depends(get_store)]
+
+
+def get_song_store(session: Annotated[Session, Depends(get_session)]) -> SongStore:
+    return SongStore(session)
+
+
+SongStoreDep = Annotated[SongStore, Depends(get_song_store)]
 
 
 @app.get("/health")
@@ -62,3 +77,18 @@ def update_workout(workout_id: int, data: WorkoutCreate, store: StoreDep) -> Wor
     if workout is None:
         raise HTTPException(status_code=404, detail="Workout not found")
     return workout
+
+
+@app.post("/songs", status_code=status.HTTP_201_CREATED)
+def create_song(data: SongCreate, store: SongStoreDep) -> Song:
+    try:
+        return store.add(data)
+    except DuplicateSongError as error:
+        raise HTTPException(status_code=409, detail="Song already exists") from error
+
+
+@app.get("/songs")
+def list_songs(
+    store: SongStoreDep, limit: Annotated[int, Query(ge=1, le=100)] = 20
+) -> list[Song]:
+    return store.list_all(limit=limit)
