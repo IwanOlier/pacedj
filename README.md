@@ -2,7 +2,7 @@
 
 PaceDJ is an AI running coach that plans a workout and builds a playlist matching the runner's cadence.
 
-**Status:** early development. The API currently stores workouts in memory.
+**Status:** early development. The API stores workouts in PostgreSQL.
 
 ## Run locally
 
