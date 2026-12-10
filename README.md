@@ -2,7 +2,7 @@
 
 PaceDJ is an AI running coach that plans a workout and builds a playlist matching the runner's cadence.
 
-**Status:** early development. The API stores workouts and songs in PostgreSQL and suggests songs for each part of a workout.
+**Status:** early development. The API stores workouts and songs in PostgreSQL , finds the tempo of an audio file and suggests songs for each part of a workout.
 
 
 ## Example
@@ -23,6 +23,22 @@ A workout is made of segments, each with a target cadence in steps per minute. `
 ```
 
 Slow Burn fits a cadence of 164 because the runner takes two steps per beat.
+
+
+## Tempo detection
+
+`POST /songs/from-audio` finds the tempo of a recording and saves the song. The detector is built with NumPy: a short-time Fourier transform, the increase in energy between frames, then an autocorrelation to find the repeating beat.
+
+Compared with [librosa](https://librosa.org/) on 29 generated metronomes with background noise, from 60 to 200 BPM:
+
+| Detector | Exact tempo (within 4%) | Half or double accepted |
+| --- | --- | --- |
+| PaceDJ | 19/29 | 29/29 |
+| librosa | 24/29 | 29/29 |
+
+PaceDJ often reports half of a fast tempo. This is fine for running, because a runner can take two steps per beat. Generated metronomes are easier than real music, so these scores do not predict the accuracy on every song.
+
+Run the comparison with `uv run --group bench python scripts/benchmark_tempo.py`. It also compares both detectors on the `.ogg` files in `audio/`.
 
 
 ## Run with Docker
