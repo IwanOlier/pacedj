@@ -7,22 +7,22 @@ PaceDJ is an AI running coach that plans a workout and builds a playlist matchin
 
 ## Example
 
-A workout is made of segments, each with a target cadence in steps per minute. `GET /workouts/3/songs` returns matching songs for each one:
+A workout is made of segments, each with a duration and a target cadence in steps per minute. `GET /workouts/3/playlist` fills each segment with songs at the right tempo, as close as possible to its duration, without repeating a song:
 
 ```json
 [
   {
     "segment": {"duration_sec": 600, "target_cadence_spm": 164},
-    "songs": [{"title": "Slow Burn", "artist": "Nova", "bpm": 82, "id": 1}]
-  },
-  {
-    "segment": {"duration_sec": 60, "target_cadence_spm": 184},
-    "songs": [{"title": "Night Sprint", "artist": "Kilo", "bpm": 184, "id": 2}]
+    "songs": [
+        {"title": "Slow Burn", "artist": "Nova", "bpm": 82, "duration_sec":300, "id": 1},
+        {"title": "Low Tide", "artist": "Nova", "bpm": 164, "duration_sec": 290, "id": 4}
+    ],
+    "total_sec": 590
   }
 ]
 ```
 
-Slow Burn fits a cadence of 164 because the runner takes two steps per beat.
+Slow Burn fits a cadence of 164 because the runner takes two steps per beat. Songs are chosen with dynamic programming, which finds the total length closest to each segment.
 
 
 ## Tempo detection
