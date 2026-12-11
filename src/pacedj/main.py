@@ -8,6 +8,7 @@ from pacedj.database import get_session
 from pacedj.models import (
     AudioSummary,
     KindStats,
+    PlaylistPart,
     SegmentSongs,
     Song,
     SongCreate,
@@ -17,6 +18,7 @@ from pacedj.models import (
     WorkoutKind,
 )
 from pacedj.neural import estimate_bpm
+from pacedj.playlist import plan_playlist
 from pacedj.song_store import DuplicateSongError, SongStore
 from pacedj.store import WorkoutStore
 
@@ -150,3 +152,18 @@ def create_song_from_audio(
         title=title, artist=artist, bpm=audio.bpm, duration_sec=audio.duration_sec
     )
     return create_song(data, store)
+
+
+@app.get("/workouts/{workout_id}/playlist")
+def playlist_for_workout(
+    workout_id: int, workouts: StoreDep, songs: SongStoreDep
+) -> list[PlaylistPart]:
+    workout = workouts.get(workout_id)
+    if workout is None:
+        raise HTTPException(status_code=404, detail="Workout not found")
+
+    candidates: dict[int, Song] = {}
+    for cadence in {segment.target_cadence_spm for segment in workout.segments}:
+        for song in songs.list_all(cadence=cadence, limit=100):
+            candidates[song.id] = song
+    return plan_playlist(workout.segments, list(candidates.values()))
