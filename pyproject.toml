@@ -1,6 +1,6 @@
 [project]
 name = "pacedj"
-version = "0.1.0"
+version = "0.2.0"
 description = "AI running coach that matches your music to your cadence"
 readme = "README.md"
 authors = [
