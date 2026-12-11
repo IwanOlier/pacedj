@@ -21,7 +21,7 @@ from pacedj.store import WorkoutStore
 
 MAX_UPLOAD_BYTES = 30 * 1024 * 1024
 
-app = FastAPI(title="PaceDJ API", version="0.1.0")
+app = FastAPI(title="PaceDJ API", version="0.2.0")
 
 
 def get_store(session: Annotated[Session, Depends(get_session)]) -> WorkoutStore:
