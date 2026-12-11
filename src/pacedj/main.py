@@ -4,7 +4,6 @@ from fastapi import Depends, FastAPI, Form, HTTPException, Query, UploadFile, st
 from sqlalchemy.orm import Session
 
 from pacedj.audio import AudioError, load_excerpt
-from pacedj.beat import estimate_bpm
 from pacedj.database import get_session
 from pacedj.models import (
     KindStats,
@@ -16,6 +15,7 @@ from pacedj.models import (
     WorkoutCreate,
     WorkoutKind,
 )
+from pacedj.neural import estimate_bpm
 from pacedj.song_store import DuplicateSongError, SongStore
 from pacedj.store import WorkoutStore
 
