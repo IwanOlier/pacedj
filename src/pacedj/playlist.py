@@ -21,7 +21,9 @@ def best_fit(durations: list[int], target: int) -> list[int]:
     for index, duration in enumerate(durations):
         for total, chosen in list(best.items()):
             new_total = total + duration
-            if new_total <= target + MAX_EXTRA_SEC and new_total not in best:
+            if new_total > target + MAX_EXTRA_SEC:
+                continue
+            if new_total not in best or len(chosen) + 1 < len(best[new_total]):
                 best[new_total] = [*chosen, index]
     closest = min(best, key=lambda total: abs(total - target))
     return best[closest]
