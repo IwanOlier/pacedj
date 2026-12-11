@@ -57,3 +57,9 @@ class TempoEstimate(BaseModel):
 
 class AudioSummary(TempoEstimate):
     duration_sec: int
+
+
+class PlaylistPart(BaseModel):
+    segment: Segment
+    songs: list[Song]
+    total_sec: int
