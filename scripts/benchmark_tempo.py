@@ -11,6 +11,7 @@ from numpy.typing import NDArray
 
 from pacedj.audio import AudioError, load_excerpt
 from pacedj.beat import estimate_bpm
+from pacedj.neural import estimate_bpm as network_bpm
 from pacedj.tempo import tempo_matches
 
 SAMPLE_RATE = 22_050
@@ -57,7 +58,7 @@ def compare_songs() -> None:
         samples, sample_rate = load_excerpt(str(path))
         reference = librosa_bpm(samples, sample_rate)
         try:
-            found = estimate_bpm(samples, sample_rate)
+            found = network_bpm(samples, sample_rate)
         except AudioError as error:
             print(f"{path.stem:10} PaceDJ: {error}   librosa {reference:.1f}")
             continue
@@ -68,7 +69,8 @@ def compare_songs() -> None:
 
 
 print("Generated rhythms, true tempo known")
-score("PaceDJ", estimate_bpm)
+score("rules", estimate_bpm)
+score("network", network_bpm)
 score("librosa", librosa_bpm)
 
 print("\nReal songs, librosa as reference")
