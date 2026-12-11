@@ -8,6 +8,8 @@ MIN_BPM = 50
 MAX_BPM = 210
 MIN_SECONDS = 5
 MIN_STRENGTH = 0.25
+FIRST_LAG = 10
+LAST_LAG = 250
 
 
 def onset_strength(samples: NDArray[np.floating], hop: int) -> NDArray[np.floating]:
@@ -54,3 +56,16 @@ def estimate_bpm(samples: NDArray[np.floating], sample_rate: int) -> float:
     before, peak, after = scores[best - 1 : best + 2]
     shift = 0.5 * (before - after) / (before - 2 * peak + after)
     return round(float(frames_per_minute / (best + shift)), 1)
+
+
+def tempo_features(
+    samples: NDArray[np.floating], sample_rate: int
+) -> NDArray[np.floating]:
+    """Return how much a rhythm looks like itself after 0.1 s to 2.5 s."""
+    if len(samples) < MIN_SECONDS * sample_rate:
+        raise AudioError("The recording is too short")
+
+    scores = autocorrelation(onset_strength(samples, sample_rate // FRAMES_PER_SEC))
+    if scores[0] <= 0:
+        raise AudioError("No clear beat found")
+    return (scores[FIRST_LAG:LAST_LAG] / scores[0]).astype(np.float32)
