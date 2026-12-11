@@ -77,3 +77,15 @@ def test_playlist_for_a_workout(client: TestClient) -> None:
 
 def test_playlist_for_unknown_workout(client: TestClient) -> None:
     assert client.get("/workouts/999999/playlist").status_code == 404
+
+
+def test_one_long_song_leaves_short_ones_for_later() -> None:
+    segments = [
+        Segment(duration_sec=600, target_cadence_spm=164),
+        Segment(duration_sec=300, target_cadence_spm=164),
+    ]
+    songs = [song(1, 82, 300), song(2, 82, 300), song(3, 82, 600)]
+
+    parts = plan_playlist(segments, songs)
+
+    assert [part.total_sec for part in parts] == [600, 300]
