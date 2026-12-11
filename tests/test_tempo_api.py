@@ -60,6 +60,7 @@ def test_song_created_from_audio(client: TestClient) -> None:
 
     assert response.status_code == 201
     assert response.json()["bpm"] == pytest.approx(82, rel=0.01)
+    assert response.json()["duration_sec"] == 20
     matches = client.get("/songs", params={"cadence": 164}).json()
     assert [song["title"] for song in matches] == ["Drum Test"]
     again = client.post("/songs/from-audio", data=form, files=files)

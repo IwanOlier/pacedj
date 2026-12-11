@@ -24,3 +24,13 @@ def load_excerpt(source: str | BinaryIO) -> tuple[NDArray[np.floating], int]:
             return samples.mean(axis=1), file.samplerate
     except sf.LibsndfileError as error:
         raise AudioError("Not a readable audio file") from error
+
+
+def recording_seconds(source: BinaryIO) -> int:
+    """Return the length of a recording in seconds, then rewind the file."""
+    try:
+        seconds = sf.info(source).duration
+    except sf.LibsndfileError as error:
+        raise AudioError("Not a readable audio file") from error
+    source.seek(0)
+    return round(seconds)

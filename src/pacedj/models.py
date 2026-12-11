@@ -37,6 +37,7 @@ class SongCreate(BaseModel):
     title: str = Field(min_length=1, max_length=200)
     artist: str = Field(min_length=1, max_length=200)
     bpm: float = Field(gt=0, le=300)
+    duration_sec: int = Field(gt=0, le=3_600)
 
 
 class Song(SongCreate):
@@ -52,3 +53,7 @@ class SegmentSongs(BaseModel):
 
 class TempoEstimate(BaseModel):
     bpm: float
+
+
+class AudioSummary(TempoEstimate):
+    duration_sec: int

@@ -3,9 +3,10 @@ from typing import Annotated
 from fastapi import Depends, FastAPI, Form, HTTPException, Query, UploadFile, status
 from sqlalchemy.orm import Session
 
-from pacedj.audio import AudioError, load_excerpt
+from pacedj.audio import AudioError, load_excerpt, recording_seconds
 from pacedj.database import get_session
 from pacedj.models import (
+    AudioSummary,
     KindStats,
     SegmentSongs,
     Song,
@@ -118,29 +119,34 @@ def songs_for_workout(
     ]
 
 
-def detect_bpm(file: UploadFile) -> float:
+def analyze_audio(file: UploadFile) -> AudioSummary:
     if file.size is None or file.size > MAX_UPLOAD_BYTES:
         raise HTTPException(status_code=413, detail="File too large")
     try:
+        duration = recording_seconds(file.file)
         samples, sample_rate = load_excerpt(file.file)
-        return estimate_bpm(samples, sample_rate)
+        bpm = estimate_bpm(samples, sample_rate)
     except AudioError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
+    return AudioSummary(bpm=bpm, duration_sec=duration)
 
 
-BpmDep = Annotated[float, Depends(detect_bpm)]
+AudioDep = Annotated[AudioSummary, Depends(analyze_audio)]
 
 
 @app.post("/tempo")
-def detect_tempo(bpm: BpmDep) -> TempoEstimate:
-    return TempoEstimate(bpm=bpm)
+def detect_tempo(audio: AudioDep) -> TempoEstimate:
+    return TempoEstimate(bpm=audio.bpm)
 
 
 @app.post("/songs/from-audio", status_code=status.HTTP_201_CREATED)
 def create_song_from_audio(
     title: Annotated[str, Form(min_length=1, max_length=200)],
     artist: Annotated[str, Form(min_length=1, max_length=200)],
-    bpm: BpmDep,
+    audio: AudioDep,
     store: SongStoreDep,
 ) -> Song:
-    return create_song(SongCreate(title=title, artist=artist, bpm=bpm), store)
+    data = SongCreate(
+        title=title, artist=artist, bpm=audio.bpm, duration_sec=audio.duration_sec
+    )
+    return create_song(data, store)

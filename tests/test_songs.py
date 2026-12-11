@@ -1,9 +1,9 @@
 from fastapi.testclient import TestClient
 
 SONGS = [
-    {"title": "Slow Burn", "artist": "Nova", "bpm": 82},
-    {"title": "City Lights", "artist": "Nova", "bpm": 120},
-    {"title": "Night Sprint", "artist": "Kilo", "bpm": 184},
+    {"title": "Slow Burn", "artist": "Nova", "bpm": 82, "duration_sec": 200},
+    {"title": "City Lights", "artist": "Nova", "bpm": 120, "duration_sec": 180},
+    {"title": "Night Sprint", "artist": "Kilo", "bpm": 184, "duration_sec": 240},
 ]
 
 
