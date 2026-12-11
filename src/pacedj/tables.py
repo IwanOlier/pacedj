@@ -50,8 +50,10 @@ class SongRow(Base):
     __table_args__ = (
         UniqueConstraint("title", "artist", name="uq_songs_title_artist"),
     )
+    (CheckConstraint("duration_sec > 0", name="ck_songs_duration_positive"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     title: Mapped[str] = mapped_column(String(200))
     artist: Mapped[str] = mapped_column(String(200))
     bpm: Mapped[float] = mapped_column(index=True)
+    duration_sec: Mapped[int]
